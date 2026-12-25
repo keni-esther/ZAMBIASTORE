@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sun",
+    "name": "Soleil d’Abidjan",
+    "ink": "#f4b94d",
+    "shape": 0
+  },
+  {
+    "id": "waves",
+    "name": "Lagune",
+    "ink": "#77b9cb",
+    "shape": 1
+  },
+  {
+    "id": "lines",
+    "name": "Lignes du soir",
+    "ink": "#e8ab93",
+    "shape": 2
+  },
+  {
+    "id": "orbit",
+    "name": "Orbite",
+    "ink": "#bf9fe5",
+    "shape": 3
+  },
+  {
+    "id": "leaf",
+    "name": "Feuillage",
+    "ink": "#87bd86",
+    "shape": 4
+  },
+  {
+    "id": "grid",
+    "name": "Trame",
+    "ink": "#e6cc96",
+    "shape": 5
+  },
+  {
+    "id": "dawn",
+    "name": "Aube",
+    "ink": "#e58c75",
+    "shape": 0
+  },
+  {
+    "id": "tide",
+    "name": "Marée",
+    "ink": "#8fbcdf",
+    "shape": 1
+  },
+  {
+    "id": "sand",
+    "name": "Dunes",
+    "ink": "#ddba85",
+    "shape": 2
+  },
+  {
+    "id": "moon",
+    "name": "Lune",
+    "ink": "#a3a9ed",
+    "shape": 3
+  },
+  {
+    "id": "forest",
+    "name": "Canopée",
+    "ink": "#a2cc94",
+    "shape": 4
+  },
+  {
+    "id": "weave",
+    "name": "Tissage",
+    "ink": "#dc9cae",
+    "shape": 5
+  }
+]

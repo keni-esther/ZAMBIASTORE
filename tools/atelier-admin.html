@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zambia Store — Atelier local</title>
+<style>
+body{font:16px system-ui;background:#f8f1e7;color:#30251f;max-width:900px;margin:40px auto;padding:0 18px}
+section{background:#fff8ee;border:1px solid #c9b59e;border-radius:14px;padding:20px;margin:20px 0}
+label{display:grid;gap:5px}input,button{font:inherit;padding:8px;border:1px solid #c9b59e;border-radius:7px}
+button{background:#713449;color:white;cursor:pointer;margin:8px 0}.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0}
+small{color:#695344}video,canvas{max-width:100%}
+</style>
+<h1>Atelier local ZAMBIA STORE</h1>
+<p>Préparez des fichiers à publier depuis le dépôt. Cet outil ne modifie pas la base MySQL.</p>
+<section><h2>Catalogue</h2><label>Ouvrir catalog-data.json<input id="products-file" type="file" accept=".json,application/json"></label>
+<div id="products"></div><button id="products-save" disabled>Exporter catalog-data.json</button>
+<small>Pour MySQL, les changements doivent également être appliqués à la base.</small></section>
+<section><h2>Couleurs commerciales</h2><label>Ouvrir commercial-colors.json<input id="colors-file" type="file" accept=".json,application/json"></label>
+<div id="colors"></div><button id="colors-save" disabled>Valider et exporter les couleurs</button></section>
+<section><h2>Vidéo produit</h2><label>Photo<input id="photo" type="file" accept="image/*"></label>
+<label>Nom du produit<input id="title" value="ZAMBIA STORE"></label><button id="video-create" disabled>Créer une vidéo</button>
+<canvas id="canvas" width="720" height="900" hidden></canvas><video id="video" controls hidden></video><a id="download" hidden> Télécharger la vidéo</a></section>
+<p id="notice" role="status"></p>
+<script>
+const $=id=>document.getElementById(id), notice=s=>$("notice").textContent=s;
+let products=[],colors=[];
+function field(parent,label,value,type,change){
+ const l=document.createElement("label");l.textContent=label;const i=document.createElement("input");i.type=type;i.value=value;
+ if(type==="number"){i.min=label==="Prix"?"1":"0";i.step="1";}
+ i.addEventListener("input",()=>change(type==="number"?Number(i.value):i.value));l.append(i);parent.append(l);
+}
+function load(id,kind){
+ $(id).onchange=async e=>{try{
+  const data=JSON.parse(await e.target.files[0].text());
+  if(!Array.isArray(data)||!data.length||data.some(x=>!x||typeof x.name!=="string"||(kind==="products"?typeof x.id!=="string"||typeof x.price!=="number"||typeof x.stock!=="number":typeof x.hex!=="string")))throw Error();
+  if(kind==="products")products=data;else colors=data;
+  const target=$(kind);target.replaceChildren();
+  data.forEach(x=>{const row=document.createElement("div");row.className="row";field(row,"Nom",x.name,"text",v=>x.name=v);
+   if(kind==="products"){field(row,"Prix",x.price,"number",v=>x.price=v);field(row,"Stock",x.stock,"number",v=>x.stock=v);}
+   else field(row,"Couleur",x.hex,"color",v=>x.hex=v);
+   target.append(row);
+  });$(kind+"-save").disabled=false;notice("Fichier chargé.");
+ }catch{notice("Fichier JSON invalide.");}};
+}
+function save(kind,filename){
+ $(kind+"-save").onclick=()=>{
+  const data=kind==="products"?products:colors;
+  if(data.some(x=>!x.name.trim()||(kind==="products"&&(!Number.isInteger(x.price)||x.price<1||!Number.isInteger(x.stock)||x.stock<0)))||new Set(data.map(x=>x.name.trim().toLowerCase())).size!==data.length){notice("Vérifiez les noms, prix et stocks.");return;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+}
+load("products-file","products");load("colors-file","colors");save("products","catalog-data.json");save("colors","commercial-colors.json");
+let photo=null,videoUrl="";
+$("photo").onchange=e=>{photo=e.target.files[0];$("video-create").disabled=!photo;};
+$("video-create").onclick=async()=>{
+ if(!photo||typeof MediaRecorder==="undefined"||!HTMLCanvasElement.prototype.captureStream){notice("Vidéo indisponible dans ce navigateur.");return;}
+ const source=URL.createObjectURL(photo);
+ try{
+  const img=new Image();img.src=source;await img.decode();
+  const canvas=$("canvas"),ctx=canvas.getContext("2d"),stream=canvas.captureStream(30),rec=new MediaRecorder(stream),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(videoUrl)URL.revokeObjectURL(videoUrl);
+   videoUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));$("video").src=videoUrl;$("video").hidden=false;
+   $("download").href=videoUrl;$("download").download="zambia-video."+(rec.mimeType.includes("mp4")?"mp4":"webm");$("download").hidden=false;notice("Vidéo prête.");};
+  rec.start();const start=performance.now();
+  function frame(now){const t=Math.min(1,(now-start)/4500),scale=Math.max(720/img.width,900/img.height)*(1+.1*t),w=img.width*scale,h=img.height*scale;
+   ctx.drawImage(img,(720-w)/2,(900-h)/2,w,h);ctx.fillStyle="#30251fbb";ctx.fillRect(0,790,720,110);ctx.fillStyle="#fff0dc";ctx.font="bold 34px Georgia";ctx.fillText($("title").value.slice(0,40),30,853);
+   if(t<1)requestAnimationFrame(frame);else rec.stop();}
+  requestAnimationFrame(frame);
+ }catch{notice("Impossible de créer la vidéo.");}finally{URL.revokeObjectURL(source);}
+};
+</script></html>

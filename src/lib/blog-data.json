@@ -1,0 +1,32 @@
+[
+  {
+    "id": "classic",
+    "category": "Classique",
+    "title": "Bien choisir son t-shirt classique",
+    "excerpt": "Une épaule bien placée et une longueur équilibrée structurent la silhouette.",
+    "paragraphs": [
+      "Mesurez un t-shirt qui vous va à plat, de couture à couture et du col à l’ourlet. Comparez ces mesures au guide du vendeur.",
+      "Pour le laver, suivez l’étiquette du tissu et laissez sécher à l’air libre lorsque c’est possible."
+    ]
+  },
+  {
+    "id": "oversize",
+    "category": "Oversize",
+    "title": "Comprendre la coupe oversize",
+    "excerpt": "Le volume aux épaules et au buste donne une allure décontractée.",
+    "paragraphs": [
+      "Une coupe oversize est conçue avec davantage d’aisance. Vérifiez la largeur et la longueur avant de choisir votre taille.",
+      "Associez-la à un pantalon droit pour équilibrer les volumes, ou explorez un look ample."
+    ]
+  },
+  {
+    "id": "fabric",
+    "category": "Matière",
+    "title": "Lire le grammage d’un tissu",
+    "excerpt": "Le grammage exprime la masse du textile en grammes par mètre carré.",
+    "paragraphs": [
+      "Un grammage plus élevé peut donner un tissu plus dense. La composition et le tissage influencent aussi le toucher.",
+      "La vue 3D aide à observer la forme. Consultez la fiche du fabricant pour le grammage réel."
+    ]
+  }
+]

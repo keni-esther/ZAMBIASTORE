@@ -1,7 +1,7 @@
 
 export type Receipt = {
   reference: string; date: string; status: string; method: string; total: number; demo?: boolean;
-  items: { name: string; size: string; color: string; quantity: number; unitPrice: number }[];
+  items: { name: string; size: string; color: string; quantity: number; unitPrice: number; material?: string | null; collar?: string | null; design?: string | null }[];
 };
 const ascii = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, " ");
 const amount = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
@@ -13,6 +13,7 @@ export function createReceiptPdf(receipt: Receipt): Uint8Array {
   ];
   for (const item of receipt.items) {
     rows.push(item.name + " | " + item.size + " | " + item.color);
+    if (item.material || item.collar || item.design) rows.push([item.material, item.collar, item.design].filter(Boolean).join(" | "));
     rows.push("  " + item.quantity + " x " + amount(item.unitPrice) + " = " + amount(item.quantity * item.unitPrice));
   }
   rows.push("", "TOTAL : " + amount(receipt.total));

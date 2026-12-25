@@ -1,3 +1,4 @@
+import { checkStock } from "@/lib/inventory";
 
 import { db } from "@/lib/db";
 const api = "https://api.flutterwave.com/v3";
@@ -29,25 +30,26 @@ export async function confirmPayment(transactionId: string, reference: string) {
   return db.$transaction(async tx => {
     const order = await tx.order.findUnique({ where: { id: reference }, include: { items: true } });
     if (!order || !["CARD", "MOBILE_MONEY"].includes(order.paymentMethod ?? "") || Number(payment.amount) !== order.total) return "pending";
-    if (order.status === "PAID") return "paid";
+    if (["PAID", "SHIPPED", "DELIVERED"].includes(order.status)) return "paid";
     if (order.status === "PAID_REVIEW") return "review";
     if (order.status !== "AWAITING_PAYMENT") return "pending";
     const claimed = await tx.order.updateMany({ where: { id: reference, status: "AWAITING_PAYMENT" }, data: { status: "PAYMENT_PROCESSING" } });
     if (!claimed.count) return "pending";
-    const quantities = new Map<string, number>();
-    for (const item of order.items) quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
-    for (const [id, quantity] of quantities) {
-      const product = await tx.product.findUnique({ where: { id } });
-      if (!product || product.stock < quantity) {
-        await tx.order.update({ where: { id: reference }, data: { status: "PAID_REVIEW" } });
-        return "review";
-      }
+    const quantities = new Map<string, { productId: string; size: string; color: string; quantity: number }>();
+    for (const item of order.items) {
+      const key = JSON.stringify([item.productId, item.size, item.color]);
+      const previous = quantities.get(key);
+      quantities.set(key, { productId: item.productId, size: item.size, color: item.color, quantity: (previous?.quantity ?? 0) + item.quantity });
     }
-    for (const [id, quantity] of quantities) {
-      const changed = await tx.product.updateMany({ where: { id, stock: { gte: quantity } }, data: { stock: { decrement: quantity } } });
-      if (!changed.count) throw new Error("Stock modifié pendant le paiement.");
+    try {
+      for (const item of quantities.values()) await checkStock(tx, item.productId, item.size, item.color, item.quantity, false, true);
+    } catch {
+      await tx.order.update({ where: { id: reference }, data: { status: "PAID_REVIEW" } });
+      return "review";
     }
+    for (const item of quantities.values()) await checkStock(tx, item.productId, item.size, item.color, item.quantity, true, true);
     await tx.order.update({ where: { id: reference }, data: { status: "PAID" } });
+    if (order.prospectId) await tx.prospect.updateMany({ where: { id: order.prospectId }, data: { convertedAt: new Date() } });
     return "paid";
   });
 }

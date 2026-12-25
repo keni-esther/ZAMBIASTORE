@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { assetForFit, type Size } from "@/lib/catalog";
 
 const scales: Record<Size, [number, number]> = {
-  XS: [.86,.92], S: [.93,.96], M: [1,1], L: [1.08,1.04], XL: [1.16,1.08], XXL: [1.24,1.12],
+  XS: [.86,.92], S: [.93,.96], M: [1,1], L: [1.08,1.04], XL: [1.16,1.08], XXL: [1.24,1.12], XXXL: [1.32,1.16],
 };
 const dimensions: Record<string, [number,number,number,number]> = {
   classic: [1.46,1.22,.62,.55], oversize: [1.58,1.32,.70,.50],

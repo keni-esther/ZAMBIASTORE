@@ -2,6 +2,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { GarmentAsset } from "./GarmentAsset";
+import { designs } from "@/lib/experience";
 import * as THREE from "three";
 import type { Size } from "@/lib/catalog";
 
@@ -13,12 +14,13 @@ type Props = {
   playing?: boolean;
   solo?: boolean;
   monogram?: string;
+  design?: string;
   looks?: { id: string; color: string; fit: string; size: Size }[];
   selectedLook?: string;
   onSelectLook?: (id: string) => void;
 };
 const scales: Record<Size, [number, number]> = {
-  XS: [.86, .92], S: [.93, .96], M: [1, 1], L: [1.08, 1.04], XL: [1.16, 1.08], XXL: [1.24, 1.12],
+  XS: [.86, .92], S: [.93, .96], M: [1, 1], L: [1.08, 1.04], XL: [1.16, 1.08], XXL: [1.24, 1.12], XXXL: [1.32, 1.16],
 };
 function Ellipsoid({ pos, scale, color }: { pos: [number, number, number]; scale: [number, number, number]; color: string }) {
   return <mesh position={pos} scale={scale} castShadow><sphereGeometry args={[1, 32, 24]} /><meshStandardMaterial color={color} roughness={.62} /></mesh>;
@@ -104,6 +106,32 @@ function DressedArm({ side, fit, skin }: { side: number; fit: string; skin: stri
     <Ellipsoid pos={[side*.70,-.22,.045]} scale={[.08,.15,.065]} color={skin} />
   </group>;
 }
+
+function DesignPrint({ id, solo = false }: { id: string; solo?: boolean }) {
+  const texture = useMemo(() => {
+    const d = designs.find(x => x.id === id);
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
+    const c = canvas.getContext("2d");
+    if (c && d) {
+      c.translate(256,256); c.strokeStyle = d.ink; c.fillStyle = d.ink; c.lineWidth = 13; c.lineCap = "round";
+      const circle = (r: number) => { c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.stroke(); };
+      const line = (x: number,y: number,u: number,v: number) => { c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke(); };
+      if (d.shape === 0) { circle(76); for(let i=0;i<12;i++){ c.save();c.rotate(i*Math.PI/6);line(0,-104,0,-146);c.restore(); } }
+      if (d.shape === 1) { for(let i=0;i<5;i++){c.beginPath();c.moveTo(-145,i*56-112);c.bezierCurveTo(-55,i*56-175,55,i*56-50,145,i*56-112);c.stroke();} }
+      if (d.shape === 2) { for(let i=0;i<6;i++) line(-130+i*50,-135,-165+i*50,135); }
+      if (d.shape === 3) { circle(105);c.save();c.rotate(-Math.PI/6);c.beginPath();c.ellipse(0,0,160,45,0,0,Math.PI*2);c.stroke();c.restore();circle(22); }
+      if (d.shape === 4) { for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.beginPath();c.ellipse(0,-70,38,80,0,0,Math.PI*2);c.stroke();c.restore();} }
+      if (d.shape === 5) { for(let i=0;i<5;i++){line(-120+i*60,-120,-120+i*60,120);line(-120,-120+i*60,120,-120+i*60);} }
+    }
+    const result = new THREE.CanvasTexture(canvas); result.colorSpace = THREE.SRGBColorSpace; return result;
+  }, [id]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return <mesh position={solo ? [0,.30,.55] : [0,.73,.35]}>
+    <planeGeometry args={solo ? [.55,.55] : [.36,.36]} />
+    <meshBasicMaterial map={texture} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
+  </mesh>;
+}
+
 function Monogram({ text }: { text: string }) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -121,7 +149,7 @@ function Monogram({ text }: { text: string }) {
     <planeGeometry args={[.29,.073]} /><meshBasicMaterial map={texture} transparent depthWrite={false} />
   </mesh>;
 }
-function Mannequin({ color, size, fit, progress, angle, monogram, walk = false, skin = "#9b6144" }: Props & { walk?: boolean; skin?: string }) {
+function Mannequin({ color, size, fit, progress, angle, monogram, design, walk = false, skin = "#9b6144" }: Props & { walk?: boolean; skin?: string }) {
   const root = useRef<THREE.Group>(null), legL = useRef<THREE.Group>(null), legR = useRef<THREE.Group>(null);
   useFrame(({ clock }, dt) => {
     if (!root.current) return;
@@ -157,6 +185,7 @@ function Mannequin({ color, size, fit, progress, angle, monogram, walk = false, 
       <Ellipsoid pos={[side * .035, -1.36, .085]} scale={[.115, .085, .24]} color="#49392d" />
     </group>)}
     <Suspense fallback={<Garment color={color} size={size} fit={fit} />}><GarmentAsset color={color} size={size} fit={fit} /></Suspense>
+    {design && <DesignPrint id={design} />}
     {monogram && <Monogram text={monogram} />}
   </group>;
 }
@@ -209,7 +238,7 @@ function Scene(props: Props) {
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.69, 0]} receiveShadow>
       <planeGeometry args={[200, 200]} /><shadowMaterial transparent opacity={.22} />
     </mesh>
-    {props.solo ? <Suspense fallback={null}><GarmentAsset color={props.color} size={props.size} fit={props.fit} solo angle={props.angle} /></Suspense>
+    {props.solo ? <><Suspense fallback={null}><GarmentAsset color={props.color} size={props.size} fit={props.fit} solo angle={props.angle} /></Suspense>{props.design && <DesignPrint id={props.design} solo />}</>
       : props.lineup ? <RunwayScene {...props} /> : <Mannequin {...props} />}
   </>;
 }
@@ -219,7 +248,7 @@ export default function ModelCanvas(props: Props) {
     onPointerDown={e => { if (!props.angle) return; pointer.current = { x: e.clientX, start: props.angle.current }; e.currentTarget.setPointerCapture(e.pointerId); }}
     onPointerMove={e => { if (pointer.current && props.angle) props.angle.current = pointer.current.start + (e.clientX - pointer.current.x) * .012; }}
     onPointerUp={() => { pointer.current = null; }} onPointerCancel={() => { pointer.current = null; }}>
-    <Canvas shadows dpr={[1, 1.75]} camera={{ position: [0, .18, 6.5], fov: 37 }} gl={{ antialias: true, alpha: true }}>
+    <Canvas fallback={<div className="canvas-fallback"><svg viewBox="0 0 240 210" aria-label="Aperçu 2D du vêtement"><path d="M70 20 L99 12 Q120 36 141 12 L170 20 226 65 199 104 170 85 177 193 Q120 204 63 193 L70 85 41 104 14 65Z" fill={props.color} stroke="#30251f66" strokeWidth="2"/></svg><span>Aperçu 2D · 3D indisponible sur cet appareil</span></div>} shadows dpr={[1, 1.75]} camera={{ position: [0, .18, 6.5], fov: 37 }} gl={{ antialias: true, alpha: true }}>
       <Scene {...props} />
     </Canvas>
   </div>;

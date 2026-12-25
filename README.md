@@ -1,38 +1,76 @@
 # ZAMBIA STORE
 
-Application Next.js / TypeScript, Tailwind CSS, Three.js via React Three Fiber, GSAP et Prisma/MySQL.
+Boutique de mode responsive, réalisée avec Next.js, React, TypeScript, Three.js, GSAP, Prisma et MySQL.
 
-## Démarrage local
+## Parcours disponibles
+
+- Défilé et studio 3D interactifs, tailles XS à XXXL, coloris et monogramme.
+- Choix de matière et de col enregistrés avec les articles. Leur disponibilité physique doit être confirmée par la boutique.
+- Journal avec filtres classique, oversize et matière.
+- Motifs originaux pour impression à la demande, rotation des propositions et favoris conservés dans le navigateur. Le motif choisi est enregistré dans la commande.
+- Français et anglais pour la navigation, le studio et les principaux parcours.
+- Trois ambiances synthétisées dans le navigateur, avec lecture volontaire et réglage du volume.
+- SAV et étude de consommation, suivi par référence, carte de félicitations adaptée à la motivation, reçu PDF.
+- Paiement à la livraison ou parcours Flutterwave hébergé pour carte et Mobile Money en XOF.
+- Atelier de préparation des noms commerciaux, export JSON validé, création de vidéos animées à partir de photos, partage et flux RSS du catalogue.
+- Accord facultatif pour les rappels de panier, enregistré dans MySQL lorsque disponible.
+
+## Installation locale
 
 1. Installer Node.js compatible avec Next.js 15.
-2. Exécuter `npm install` puis `npm run dev`.
-3. Ouvrir http://localhost:3000.
+2. Exécuter `npm install`.
+3. Exécuter `npm run dev`, puis ouvrir http://localhost:3000.
 
-Le catalogue de démonstration fonctionne sans MySQL. Le studio utilise un mannequin et des vêtements procéduraux 3D. Glisser pour tourner le mannequin et changer la taille pour voir la coupe évoluer.
+Sans `DATABASE_URL`, le catalogue et les commandes fonctionnent en démonstration. Aucun paiement réel ni enregistrement durable des formulaires n’est effectué.
 
-## MySQL
+## MySQL et Prisma
 
-Copier `.env.example` vers `.env` et renseigner DATABASE_URL avec une base MySQL disponible. Puis exécuter `npm run db:generate`, `npm run db:push` et `npm run db:seed`. Les commandes sont enregistrées avec le statut PENDING uniquement lorsque MySQL est configuré.
+Créer une base MySQL accessible au serveur. Copier `.env.example` vers `.env` et renseigner `DATABASE_URL` avec l’URL fournie par l’hébergeur MySQL.
+
+Sur une base de développement neuve :
+
+```bash
+npm run db:generate
+npm run db:push
+npm run db:seed
+```
+
+Le seed initialise le catalogue et peut modifier les prix et stocks existants. Ne pas le lancer sur une boutique active sans examiner les données. Pour une base déjà utilisée, préparer une migration et une sauvegarde avant de modifier le schéma.
 
 ## Vercel
 
-Importer le dépôt comme projet Next.js et renseigner DATABASE_URL dans les variables d’environnement. Utiliser une base MySQL externe accessible depuis Vercel. Le script de build génère le client Prisma.
+Importer le dépôt GitHub en tant que projet Next.js. Le build utilise `npm run build`.
 
-## État de cette première version
+Renseigner `DATABASE_URL` dans les variables d’environnement du projet Vercel. Créer les tables et initialiser le catalogue sur la base choisie avant de tester les commandes persistantes. Redéployer après modification des variables.
 
-Accueil avec défilement synchronisé, défilé 3D, portant, collection, studio avec rotation, tailles et coloris, panier local et enregistrement des commandes en base. Les modèles sont procéduraux et stylisés. Les prix et stocks sont des exemples.
+## Flutterwave
 
-À compléter avant une mise en production commerciale, notamment les modèles 3D de production, les informations de livraison, le paiement, le suivi des commandes, le SAV, l’administration et les autres fonctionnalités du cahier des charges. Aucun paiement n’est réalisé dans cette version.
+Après validation du compte marchand, renseigner `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` et `APP_URL` dans les variables serveur du déploiement. Utiliser l’adresse HTTPS publique du site pour `APP_URL`.
 
-## Mod?les de v?tements et commande
+Le point de retour est `/api/payments/flutterwave/callback`. Le point de notification est `/api/payments/flutterwave/webhook`. Le paiement est confirmé après vérification auprès de Flutterwave. Les réseaux disponibles dépendent du pays et du compte marchand. Tester d’abord avec un compte de test.
 
-Les fichiers GLB de d?monstration dans public/models proviennent de la biblioth?que CC0 de Mint.
-Sources : https://mint.gg/free-3d-clothing-models et pages des mod?les white-crew-neck-t-shirt, black-hoodie, white-polo-shirt, blue-denim-jacket, red-summer-dress.
-Les mod?les sont ajust?s visuellement aux mannequins ; cette adaptation ne simule pas la physique du tissu ni des mesures corporelles r?elles.
+## Administration locale
 
-Le parcours propose livraison, r?capitulatif et paiement ? la livraison ou Mobile Money en attente. Sans MySQL, la confirmation est une simulation locale du parcours. Avec MySQL, une commande est enregistr?e. Le paiement Mobile Money ne d?bite rien tant qu?un prestataire marchand n?a pas ?t? int?gr?.
-Apr?s modification du sch?ma, ex?cuter npm run db:generate, npm run db:push puis npm run db:seed sur la base de d?veloppement.
+Depuis le dossier du projet, avec MySQL démarré et DATABASE_URL renseignée dans .env, lancer npm run admin.
 
-## Flutterwave (Côte d’Ivoire, XOF)
-Configurer DATABASE_URL, FLUTTERWAVE_SECRET_KEY et APP_URL dans les variables serveur. Utiliser une clé de test pour les essais et une clé de production après activation du compte marchand. Dans Flutterwave, configurer le webhook /api/payments/flutterwave/webhook et le même secret dans FLUTTERWAVE_WEBHOOK_HASH. Sur Vercel, APP_URL doit être l’URL HTTPS publique. La redirection locale ne remplace pas un webhook public.
-Le paiement hébergé propose la carte ou Mobile Money. En Côte d’Ivoire Flutterwave documente Orange, Moov, MTN et Wave, selon le compte marchand. Les commandes en attente ne réservent pas le stock. Une commande payée sans stock disponible passe en PAID_REVIEW pour traitement manuel. Sans configuration, aucun paiement en ligne n’est lancé.
+Ouvrir http://127.0.0.1:3101. La boutique se lance séparément avec npm run dev.
+
+Le tableau de bord affiche les statistiques, le catalogue, les stocks par taille et couleur, les commandes, les paiements et les demandes SAV. Il permet aussi de modifier les couleurs, les articles du blog et les motifs. Le premier enregistrement d’une variante remplace le stock global par la somme des variantes configurées. Configurez toutes les variantes vendues.
+
+Les modifications du catalogue, des stocks et des commandes sont enregistrées dans MySQL. Les couleurs, articles et motifs sont enregistrés dans les fichiers JSON du projet. Pour les retrouver en ligne, intégrer ces fichiers au dépôt et redéployer la boutique.
+
+La publication sociale prépare un texte à copier. L’atelier photo et vidéo reste accessible depuis cet écran. Les publications sur les réseaux et les e-mails automatiques nécessitent des services externes.
+
+Ce tableau de bord fonctionne localement. Il n’est pas déployé sur Vercel et ne dispose pas d’une connexion administrateur en ligne.
+
+## Modèles 3D
+
+Les modèles GLB de démonstration dans `public/models` proviennent de la bibliothèque CC0 de Mint : https://mint.gg/free-3d-clothing-models. Les modèles de production doivent correspondre aux produits réellement vendus.
+
+## Vérification
+
+`npm run build` génère Prisma et compile le site. La disponibilité des paiements, des données persistantes et des services externes dépend de leur configuration effective.
+
+Le catalogue peut aussi être préparé dans l’atelier admin et exporté vers src/lib/catalog-data.json. Cet export concerne le catalogue de démonstration. Avec MySQL, les modifications du catalogue doivent être appliquées à la base de manière explicite.
+
+L’atelier de préparation est désormais dans tools/atelier-admin.html, hors de la boutique. Ouvrir ce fichier localement et charger les fichiers JSON du catalogue ou des couleurs. Il ne constitue pas une console d’administration connectée.

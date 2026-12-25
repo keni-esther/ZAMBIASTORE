@@ -11,6 +11,8 @@ model Product {
   name      String
   price     Int
   stock     Int
+  archived  Boolean     @default(false)
+  variants  ProductVariant[]
   fit       String
   createdAt DateTime    @default(now())
   items     OrderItem[]
@@ -23,6 +25,8 @@ model Order {
   phone     String?
   address   String?
   paymentMethod String?
+  motivation String?
+  prospectId String?
   createdAt DateTime    @default(now())
   items     OrderItem[]
 }
@@ -35,6 +39,40 @@ model OrderItem {
   color     String
   unitPrice Int
   monogram  String?
+  material  String?
+  collar    String?
+  design    String?
   order     Order   @relation(fields: [orderId], references: [id])
   product   Product @relation(fields: [productId], references: [id])
+}
+
+model SupportRequest {
+  id String @id @default(cuid())
+  email String
+  status String @default("OPEN")
+  message String @db.Text
+  reference String?
+  createdAt DateTime @default(now())
+}
+model ConsumerStudy {
+  id String @id @default(cuid())
+  motivation String
+  createdAt DateTime @default(now())
+}
+
+model Prospect {
+  id String @id @default(uuid())
+  email String
+  consentAt DateTime @default(now())
+  convertedAt DateTime?
+}
+
+model ProductVariant {
+  id String @id @default(cuid())
+  productId String
+  size String
+  color String
+  stock Int
+  product Product @relation(fields: [productId], references: [id])
+  @@unique([productId, size, color])
 }

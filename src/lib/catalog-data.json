@@ -1,0 +1,50 @@
+[
+  {
+    "id": "classic",
+    "slug": "signature",
+    "name": "T-shirt signature",
+    "price": 5000,
+    "stock": 50,
+    "fit": "classic"
+  },
+  {
+    "id": "oversize",
+    "slug": "oversize",
+    "name": "T-shirt oversize",
+    "price": 7000,
+    "stock": 40,
+    "fit": "oversize"
+  },
+  {
+    "id": "polo",
+    "slug": "polo",
+    "name": "Polo essentiel",
+    "price": 8500,
+    "stock": 30,
+    "fit": "polo"
+  },
+  {
+    "id": "hoodie",
+    "slug": "hoodie",
+    "name": "Hoodie studio",
+    "price": 15000,
+    "stock": 25,
+    "fit": "hoodie"
+  },
+  {
+    "id": "jacket",
+    "slug": "veste-denim",
+    "name": "Veste denim",
+    "price": 22000,
+    "stock": 20,
+    "fit": "jacket"
+  },
+  {
+    "id": "dress",
+    "slug": "robe-ete",
+    "name": "Robe d’été",
+    "price": 18000,
+    "stock": 20,
+    "fit": "dress"
+  }
+]
